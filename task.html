@@ -1,0 +1,1128 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>お祝いTodo</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #f1f5f9 0%, #ffffff 50%, #e2e8f0 100%);
+      color: #0f172a;
+    }
+
+    body {
+      overflow-y: auto;
+    }
+
+    .shell {
+      width: min(460px, calc(100vw - 20px));
+      max-width: calc(100vw - 20px);
+      margin: 0 auto;
+      padding: 10px 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(148,163,184,0.28);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.08);
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.96);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 14px 36px rgba(15,23,42,0.14);
+      border: 1px solid rgba(226,232,240,0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .breath-counter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: #0369a1;
+      white-space: nowrap;
+    }
+
+    .breath-count {
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .breath-goal {
+      color: #7dd3fc;
+      font-size: 11px;
+    }
+
+    .breath-btn {
+      background: #0ea5e9;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      padding: 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: none;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .breath-btn:hover {
+      background: #0284c7;
+      transform: scale(1.1) translateY(0);
+    }
+
+    .breath-btn:active {
+      transform: scale(0.95);
+    }
+
+.current-box {
+      border-radius: 16px;
+      background: #f8f9fb;
+      color: #1e293b;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .current-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .current-task {
+      min-height: 24px;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .add-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+
+    input[type="text"]:focus {
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 4px rgba(148,163,184,0.18);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 12px;
+      border: none;
+      padding: 10px 8px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 6px 14px rgba(15,23,42,0.08);
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .btn-primary {
+      background: #111827;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar button {
+      min-height: 32px;
+      padding: 6px 10px;
+      font-size: 12px;
+      box-shadow: none;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow: auto;
+    }
+
+    .empty {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.6;
+      padding: 4px 0;
+    }
+
+    .todo-item,
+    .history-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .todo-main {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .todo-radio {
+      margin-top: 3px;
+    }
+
+    .todo-task,
+    .history-task {
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #1e293b;
+    }
+
+    .todo-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      min-height: 28px;
+      padding: 4px 8px;
+      font-size: 11px;
+      box-shadow: none;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      display: none;
+      z-index: 99999;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.18);
+    }
+
+    .celebration-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(92vw, 640px);
+      border-radius: 28px;
+      border: 1px solid rgba(226,232,240,0.95);
+      background: rgba(255,255,255,0.98);
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(15,23,42,0.24);
+      animation: popIn 0.35s ease;
+    }
+
+    .celebration-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px auto;
+      font-size: 34px;
+    }
+
+    .celebration-title {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+
+    .celebration-headline {
+      margin-top: 14px;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .celebration-sub {
+      margin: 10px auto 0 auto;
+      max-width: 540px;
+      font-size: 16px;
+      line-height: 1.75;
+      color: #475569;
+    }
+
+    .side-emoji {
+      position: absolute;
+      font-size: 110px;
+      animation: sideSlide 0.4s ease;
+    }
+
+    .left-emoji {
+      left: 2%;
+      top: 42%;
+    }
+
+    .right-emoji {
+      right: 2%;
+      top: 33%;
+    }
+
+    .confetti {
+      position: absolute;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.88);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    @keyframes sideSlide {
+      0% {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: calc(100vw - 12px);
+        max-width: calc(100vw - 12px);
+      }
+
+      .card {
+        padding: 10px;
+        border-radius: 16px;
+      }
+
+      .title {
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+
+      .current-task {
+        font-size: 16px;
+      }
+
+      .button-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .add-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .add-row input {
+        grid-column: 1 / -1;
+      }
+
+      button {
+        min-height: 36px;
+        font-size: 12px;
+        padding: 8px 6px;
+      }
+
+      .celebration-title {
+        font-size: 30px;
+      }
+
+      .celebration-headline {
+        font-size: 18px;
+      }
+
+      .celebration-sub {
+        font-size: 14px;
+      }
+
+      .side-emoji {
+        font-size: 72px;
+      }
+    }
+
+    @media (max-height: 760px) {
+      .badge {
+        margin-bottom: 8px;
+      }
+
+      .card {
+        padding: 10px;
+      }
+
+      .title {
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+
+      .list {
+        max-height: 110px;
+      }
+    }
+
+    @media (max-height: 620px) {
+      .shell {
+        width: min(440px, calc(100vw - 8px));
+        max-width: calc(100vw - 8px);
+      }
+
+      .badge {
+        display: none;
+      }
+
+      .card {
+        padding: 8px;
+        border-radius: 14px;
+      }
+
+      .title {
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+
+      .current-box {
+        padding: 10px;
+      }
+
+      .current-task {
+        font-size: 14px;
+      }
+
+      input[type="text"] {
+        height: 34px;
+        font-size: 12px;
+      }
+
+      .button-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        margin-top: 6px;
+      }
+
+      .add-row {
+        grid-template-columns: 1fr auto;
+        gap: 4px;
+        margin-top: 6px;
+      }
+
+      button {
+        min-height: 30px;
+        font-size: 10px;
+        padding: 4px 2px;
+        border-radius: 9px;
+      }
+
+      .toolbar button,
+      .mini-btn {
+        min-height: 26px;
+        font-size: 10px;
+        padding: 4px 6px;
+      }
+
+      .list {
+        max-height: 80px;
+      }
+
+      .celebration-card {
+        width: min(94vw, 340px);
+        padding: 18px;
+        border-radius: 20px;
+      }
+
+      .celebration-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 26px;
+        margin-bottom: 10px;
+      }
+
+      .celebration-title {
+        font-size: 24px;
+      }
+
+      .celebration-headline {
+        font-size: 15px;
+        margin-top: 10px;
+      }
+
+      .celebration-sub {
+        font-size: 12px;
+        line-height: 1.6;
+        margin-top: 8px;
+      }
+
+      .side-emoji {
+        font-size: 52px;
+      }
+
+      .left-emoji {
+        left: 1%;
+        top: 46%;
+      }
+
+      .right-emoji {
+        right: 1%;
+        top: 30%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="badge">✨ 祝う機能つきミニTodo</div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="title-row">
+          <h1 class="title" style="margin-bottom:0;">今やること</h1>
+          <div id="breathCounter" class="breath-counter">
+             🌸<span id="breathCount" class="breath-count">0</span>
+            <button class="breath-btn" id="breathBtn" type="button" title="深呼吸+1">＋</button>
+            <button class="breath-btn" id="breathResetBtn" type="button" title="深呼吸リセット" style="background:#94a3b8;font-size:12px;">↺</button>
+          </div>
+        </div>
+        <div class="current-box">
+          <div class="current-label">選択中</div>
+          <div id="currentTask" class="current-task">まだ選ばれていません</div>
+        </div>
+
+        <div class="button-row">
+          <button id="clearBtn" class="btn-primary" disabled>🎉 クリア！</button>
+          <button id="nextBtn" class="btn-secondary">→ 次へ</button>
+          <button id="resetCurrentBtn" class="btn-outline">↻ 選択解除</button>
+        </div>
+
+        <div class="add-row">
+          <input id="newTodoInput" type="text" placeholder="Todoを追加" />
+          <button id="addTodoBtn" class="btn-primary">＋ 追加</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2 class="title" style="margin-bottom:0;">Todo</h2>
+          <div class="toolbar">
+            <button id="clearTodosBtn" class="btn-outline" type="button">Todo全消去</button>
+          </div>
+        </div>
+        <div id="todoList" class="list"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2 class="title" style="margin-bottom:0;">履歴</h2>
+          <div class="toolbar">
+            <button id="saveBtn" class="btn-secondary" type="button">💾 CSV保存</button>
+            <button id="clearHistoryBtn" class="btn-outline" type="button">履歴クリア</button>
+          </div>
+        </div>
+        <div id="historyList" class="list"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div class="overlay-backdrop"></div>
+    <div class="celebration-card">
+      <div class="celebration-icon">🎉</div>
+      <h3 class="celebration-title">おめでとう！！</h3>
+      <div id="celebrationHeadline" class="celebration-headline"></div>
+      <div id="celebrationSub" class="celebration-sub"></div>
+    </div>
+    <div class="side-emoji left-emoji">🎊</div>
+    <div class="side-emoji right-emoji">🎉</div>
+  </div>
+
+  <script>
+    const TODO_KEY = 'celebration_todo_items_v1';
+    const HISTORY_KEY = 'celebration_todo_history_v1';
+    const CURRENT_KEY = 'celebration_todo_current_v1';
+    const BREATH_KEY = 'celebration_breath_v1';
+
+    const currentTask = document.getElementById('currentTask');
+    const clearBtn = document.getElementById('clearBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetCurrentBtn = document.getElementById('resetCurrentBtn');
+    const newTodoInput = document.getElementById('newTodoInput');
+    const addTodoBtn = document.getElementById('addTodoBtn');
+    const clearTodosBtn = document.getElementById('clearTodosBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const todoList = document.getElementById('todoList');
+    const historyList = document.getElementById('historyList');
+    const overlay = document.getElementById('overlay');
+    const celebrationHeadline = document.getElementById('celebrationHeadline');
+    const celebrationSub = document.getElementById('celebrationSub');
+
+    let todos = [];
+    let history = [];
+    let currentTodoId = null;
+    let celebrationTimeout = null;
+    let breathCount = 0;
+
+    const breathCountEl = document.getElementById('breathCount');
+    const breathCounterEl = document.getElementById('breathCounter');
+    const breathBtn = document.getElementById('breathBtn');
+
+    function loadBreath() {
+      try {
+        const raw = localStorage.getItem(BREATH_KEY);
+        if (!raw) return 0;
+        return JSON.parse(raw) || 0;
+      } catch { return 0; }
+    }
+
+    function saveBreath() {
+      localStorage.setItem(BREATH_KEY, JSON.stringify(breathCount));
+    }
+
+    function updateBreathView() {
+      breathCountEl.textContent = breathCount;
+    }
+
+    const breathResetBtn = document.getElementById('breathResetBtn');
+
+    breathResetBtn.addEventListener('click', () => {
+      breathCount = 0;
+      saveBreath();
+      updateBreathView();
+    });
+
+    breathBtn.addEventListener('click', () => {
+      breathCount++;
+      saveBreath();
+      updateBreathView();
+      if (breathCount % 3 === 0) {
+        celebrationHeadline.textContent = `深呼吸${breathCount}回！！えらすぎる！`;
+        celebrationSub.textContent = 'ちゃんと体を整えてる。それだけで十分すごい。';
+        overlay.classList.add('show');
+        createConfetti();
+        if (celebrationTimeout) clearTimeout(celebrationTimeout);
+        celebrationTimeout = setTimeout(() => {
+          overlay.classList.remove('show');
+          overlay.querySelectorAll('.confetti').forEach(el => el.remove());
+        }, 2800);
+      }
+    });
+
+    function saveState() {
+      try {
+        localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        localStorage.setItem(CURRENT_KEY, JSON.stringify(currentTodoId));
+      } catch (error) {
+        console.warn('保存失敗', error);
+      }
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (error) {
+        console.warn('読込失敗', error);
+        return fallback;
+      }
+    }
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mm = String(date.getMinutes()).padStart(2, '0');
+      const ss = String(date.getSeconds()).padStart(2, '0');
+      return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeCsv(value) {
+      const text = String(value ?? '');
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    function getCurrentTodo() {
+      return todos.find(item => item.id === currentTodoId) || null;
+    }
+
+    function updateCurrentView() {
+      const current = getCurrentTodo();
+      currentTask.textContent = current ? current.task : 'まだ選ばれていません';
+      clearBtn.disabled = !current;
+    }
+
+    function setCurrentTodo(id) {
+      currentTodoId = id;
+      saveState();
+      renderTodos();
+      updateCurrentView();
+    }
+
+    function renderTodos() {
+      if (!todos.length) {
+        todoList.innerHTML = '<div class="empty">Todoはまだありません。上から追加してください。</div>';
+        return;
+      }
+
+      todoList.innerHTML = todos.map(item => {
+        const checked = item.id === currentTodoId ? 'checked' : '';
+        return `
+          <div class="todo-item" data-id="${escapeHtml(item.id)}">
+            <div class="todo-main">
+              <input class="todo-radio" type="radio" name="currentTodo" value="${escapeHtml(item.id)}" ${checked}>
+              <div class="todo-task">${escapeHtml(item.task)}</div>
+              <div class="todo-actions">
+                <button class="mini-btn btn-outline todo-edit" data-id="${escapeHtml(item.id)}" type="button">編集</button>
+                <button class="mini-btn btn-outline todo-delete" data-id="${escapeHtml(item.id)}" type="button">削除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      todoList.querySelectorAll('input[name="currentTodo"]').forEach(input => {
+        input.addEventListener('change', (e) => {
+          setCurrentTodo(e.target.value);
+        });
+      });
+
+      todoList.querySelectorAll('.todo-edit').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-id');
+          startEdit(id);
+        });
+      });
+
+      todoList.querySelectorAll('.todo-delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-id');
+          deleteTodo(id);
+        });
+      });
+    }
+
+    function startEdit(id) {
+      const item = todos.find(t => t.id === id);
+      if (!item) return;
+
+      const todoItemEl = todoList.querySelector(`.todo-item[data-id="${CSS.escape(id)}"]`);
+      if (!todoItemEl) return;
+
+      const mainEl = todoItemEl.querySelector('.todo-main');
+      mainEl.innerHTML = `
+        <input class="todo-radio" type="radio" name="currentTodo" value="${escapeHtml(id)}" ${id === currentTodoId ? 'checked' : ''}>
+        <input type="text" class="todo-edit-input" value="${escapeHtml(item.task)}" style="min-width:0;flex:1;">
+        <div class="todo-actions">
+          <button class="mini-btn btn-primary todo-save" data-id="${escapeHtml(id)}" type="button">保存</button>
+          <button class="mini-btn btn-outline todo-cancel" data-id="${escapeHtml(id)}" type="button">キャンセル</button>
+        </div>
+      `;
+
+      const editInput = mainEl.querySelector('.todo-edit-input');
+      editInput.focus();
+      editInput.select();
+
+      mainEl.querySelector('.todo-radio').addEventListener('change', (e) => {
+        setCurrentTodo(e.target.value);
+      });
+
+      mainEl.querySelector('.todo-save').addEventListener('click', () => {
+        saveEdit(id, editInput.value);
+      });
+
+      mainEl.querySelector('.todo-cancel').addEventListener('click', () => {
+        renderTodos();
+      });
+
+      editInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); saveEdit(id, editInput.value); }
+        if (e.key === 'Escape') renderTodos();
+      });
+    }
+
+    function saveEdit(id, newValue) {
+      const value = newValue.trim();
+      if (!value) return;
+      const item = todos.find(t => t.id === id);
+      if (!item) return;
+      item.task = value;
+      saveState();
+      renderTodos();
+      updateCurrentView();
+    }
+
+    function renderHistory() {
+      if (!history.length) {
+        historyList.innerHTML = '<div class="empty">まだ履歴はありません。クリアするとここに追加されます。</div>';
+        return;
+      }
+
+      historyList.innerHTML = history.map(item => `
+        <div class="history-item">
+          <div class="history-time">${escapeHtml(item.completedAt)}</div>
+          <div class="history-task">${escapeHtml(item.task)}</div>
+        </div>
+      `).join('');
+    }
+
+    function addTodo() {
+      const value = newTodoInput.value.trim();
+      if (!value) return;
+
+      const item = {
+        id: String(Date.now()) + Math.random().toString(16).slice(2),
+        task: value
+      };
+
+      todos.unshift(item);
+      newTodoInput.value = '';
+
+      currentTodoId = item.id;
+
+      saveState();
+      renderTodos();
+      updateCurrentView();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(item => item.id !== id);
+      if (currentTodoId === id) {
+        currentTodoId = todos[0] ? todos[0].id : null;
+      }
+      saveState();
+      renderTodos();
+      updateCurrentView();
+    }
+
+    function moveToNext() {
+      if (!todos.length) {
+        currentTodoId = null;
+      } else if (!currentTodoId) {
+        currentTodoId = todos[0].id;
+      } else {
+        const idx = todos.findIndex(item => item.id === currentTodoId);
+        const next = todos[idx + 1] || todos[0];
+        currentTodoId = next ? next.id : null;
+      }
+      saveState();
+      renderTodos();
+      updateCurrentView();
+    }
+
+    function addHistory(task) {
+      history.unshift({
+        completedAt: formatDate(new Date()),
+        task: task.trim()
+      });
+      history = history.slice(0, 200);
+      saveState();
+      renderHistory();
+    }
+
+    function praiseMessage(text) {
+      const firstLine = text.trim().split('\n').find(Boolean) || 'その仕事';
+      const title = firstLine.length > 22 ? firstLine.slice(0, 22) + '…' : firstLine;
+
+      const messages = [
+        `完了えらすぎる！！「${title}」を終わらせたの、本当にすごい！`,
+        `よくやった！！「${title}」を片づけた時点で今日は前進してる！`,
+        `やったーー！！「${title}」を終わらせたの、ちゃんと価値ある一歩！`,
+        `最高！！「${title}」クリア、立派すぎる！！`,
+        `終わらせたのがすごい！！「${title}」完了、かなりえらい！！`
+      ];
+
+      const subMessages = [
+        '終わらせた事実がちゃんと残った。かなり良い。',
+        '1個終わらせた時点で、今日はもう前進してる。',
+        '派手じゃなくても、完了は完了。十分すごい。',
+        'ちゃんと押して記録したのもえらい。積み上がってる。'
+      ];
+
+      return {
+        headline: messages[Math.floor(Math.random() * messages.length)],
+        sub: subMessages[Math.floor(Math.random() * subMessages.length)]
+      };
+    }
+
+    function createConfetti() {
+      const emojis = ['🎉', '🎊', '✨', '🥳', '💫', '🌟'];
+
+      for (let i = 0; i < 30; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.textContent = emojis[i % emojis.length];
+
+        const left = Math.random() * 100;
+        const top = 18 + Math.random() * 20;
+        const size = 14 + Math.round(Math.random() * 18);
+        const duration = 1400 + Math.random() * 1200;
+        const dx1 = i % 2 === 0 ? 90 : -90;
+        const dx2 = i % 3 === 0 ? 24 : -24;
+        const dy1 = 90 + i * 2;
+        const dy2 = 180 + i * 4;
+        const rotate = Math.random() * 720 - 360;
+
+        piece.style.left = left + '%';
+        piece.style.top = top + '%';
+        piece.style.fontSize = size + 'px';
+
+        piece.animate(
+          [
+            { opacity: 0, transform: 'translate(0, 0) rotate(0deg) scale(0.6)' },
+            { opacity: 1, transform: `translate(${dx1}px, ${dy1}px) rotate(${rotate * 0.5}deg) scale(1)` },
+            { opacity: 0.95, transform: `translate(${dx2}px, ${dy2}px) rotate(${rotate}deg) scale(1)` }
+          ],
+          {
+            duration,
+            easing: 'ease-out',
+            fill: 'forwards'
+          }
+        );
+
+        overlay.appendChild(piece);
+        setTimeout(() => piece.remove(), duration + 100);
+      }
+    }
+
+    function showCelebration(text) {
+      const msg = praiseMessage(text);
+      celebrationHeadline.textContent = msg.headline;
+      celebrationSub.textContent = msg.sub;
+      overlay.classList.add('show');
+      createConfetti();
+
+      if (celebrationTimeout) clearTimeout(celebrationTimeout);
+      celebrationTimeout = setTimeout(() => {
+        overlay.classList.remove('show');
+        overlay.querySelectorAll('.confetti').forEach(el => el.remove());
+      }, 2800);
+    }
+
+    function completeCurrentTodo() {
+      const current = getCurrentTodo();
+      if (!current) return;
+
+      addHistory(current.task);
+      showCelebration(current.task);
+      todos = todos.filter(item => item.id !== current.id);
+      currentTodoId = todos[0] ? todos[0].id : null;
+      saveState();
+      renderTodos();
+      renderHistory();
+      updateCurrentView();
+    }
+
+    function downloadCsv() {
+      if (!history.length) {
+        alert('保存できる履歴がまだありません。');
+        return;
+      }
+
+      const rows = [
+        ['completed_at', 'task'],
+        ...history.map(item => [item.completedAt, item.task])
+      ];
+
+      const csv = rows.map(row => row.map(escapeCsv).join(',')).join('\r\n');
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'celebration-history.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    addTodoBtn.addEventListener('click', addTodo);
+
+    newTodoInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addTodo();
+      }
+    });
+
+    clearBtn.addEventListener('click', completeCurrentTodo);
+    nextBtn.addEventListener('click', moveToNext);
+    resetCurrentBtn.addEventListener('click', () => setCurrentTodo(null));
+
+    clearTodosBtn.addEventListener('click', () => {
+      if (!todos.length) return;
+      const ok = confirm('Todoをすべて消しますか？');
+      if (!ok) return;
+      todos = [];
+      currentTodoId = null;
+      saveState();
+      renderTodos();
+      updateCurrentView();
+    });
+
+    saveBtn.addEventListener('click', downloadCsv);
+
+    clearHistoryBtn.addEventListener('click', () => {
+      if (!history.length) return;
+      const ok = confirm('履歴をすべて消しますか？');
+      if (!ok) return;
+      history = [];
+      saveState();
+      renderHistory();
+    });
+
+    todos = loadJson(TODO_KEY, []);
+    history = loadJson(HISTORY_KEY, []);
+    currentTodoId = loadJson(CURRENT_KEY, null);
+    breathCount = loadBreath();
+    updateBreathView();
+
+    if (currentTodoId && !todos.some(item => item.id === currentTodoId)) {
+      currentTodoId = todos[0] ? todos[0].id : null;
+    }
+
+    renderTodos();
+    renderHistory();
+    updateCurrentView();
+  </script>
+</body>
+</html>
